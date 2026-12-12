@@ -139,8 +139,110 @@ where exists (
 )
 order by u.id;
 
+-- 14. Найди заказы, в которых сумма позиций не совпадает с `orders.total`.
+with item_total as (
+    select
+        oi.order_id,
+        sum(oi.quantity * oi.unit_price) as items_total
+    from order_items as oi
+    group by oi.order_id
+    order by oi.order_id
+)
+select
+    o.id as order_id,
+    o.total,
+    it.items_total
+from orders as o
+left join item_total as it on it.order_id = o.id
+where o.total != it.items_total
+order by o.id;
 
+-- 15. Для каждого пользователя посчитай накопительную сумму завершённых заказов по дате создания.
+select
+    o.user_id,
+    o.id          as order_id,
+    o.created_at,
+    o.total,
+    sum(o.total) over (
+        partition by o.user_id
+        order by o.created_at, o.id
+        rows between unbounded preceding and current row
+        )             as running_total
+from orders as o
+where o.status = 'completed'
+order by o.user_id, o.created_at, o.id;
 
+-- 16. Выведи по одному самому дорогому товару в каждой категории. При равенстве цены верни все такие товары.
+with ranked_products as (
+    select
+        p.id,
+        p.name,
+        p.category,
+        rank() over (partition by p.category order by p.price desc) as category_most_expencive
+    from products as p
+)
+select *
+from ranked_products as rp
+where rp.category_most_expencive = 1
+order by rp.category;
 
+-- 17. Найди пользователей, у которых сумма завершённых заказов выше средней суммы завершённых заказов по всем пользователям.
+with user_totals as (
+    select
+        o.user_id,
+        sum(o.total) as user_total
+    from orders as o
+    where o.status = 'completed'
+    group by o.user_id
+
+),
+with_avarage as (
+    select
+        ut.user_id,
+        ut.user_total,
+        avg(ut.user_total) over () as avg_user_total
+    from user_totals as ut
+)
+select
+    wa.user_id,
+    wa.user_total,
+    wa.avg_user_total
+from with_avarage as wa
+where wa.user_total > wa.avg_user_total
+order by wa.user_id;
+
+-- 18. Для каждого заказа выведи количество уникальных товаров и общее количество единиц товара.
+with unique_items as (
+    select
+        oi.order_id,
+        count(distinct oi.product_id) as unique_products,
+        sum(oi.quantity) as total_quantity
+    from order_items as oi
+    group by oi.order_id
+    order by oi.order_id
+)
+select
+    ui.order_id,
+    ui.unique_products,
+    ui.total_quantity
+from unique_items as ui
+order by ui.order_id;
+
+-- 19. Выведи пользователей, которые покупали товары как минимум из двух разных категорий в завершённых заказах.
+with categories_count as (
+    select
+        o.user_id,
+        u.name as user_name,
+        count(distinct  p.category) as user_categories
+    from order_items as oi
+             join products as p on p.id = oi.product_id
+             join orders as o on o.id = oi.order_id
+             join users as u on u.id = o.user_id
+    where o.status = 'completed'
+    group by o.user_id, u.name
+)
+select *
+from categories_count as cc
+where cc.user_categories >= 2;
 
 
