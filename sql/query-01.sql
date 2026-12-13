@@ -245,4 +245,15 @@ select *
 from categories_count as cc
 where cc.user_categories >= 2;
 
-
+-- 20. Покажи список пользователей с числом завершённых заказов за февраль 2025 года. Пользователей без заказов в этом месяце тоже включи.
+select
+    u.id as user_id,
+    u.name as user_name,
+    count(o.id) as completed_orders
+from users as u
+left join orders as o
+    on u.id = o.user_id
+    and o.status = 'completed'
+    and o.created_at >= date '2025-02-01'
+    and o.created_at <  date '2025-03-01'
+group by u.id, u.name
