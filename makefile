@@ -1,4 +1,4 @@
-PHIONY: up init
+.PHONY: up init
 
 make up:
 	docker compose up -d
