@@ -93,6 +93,6 @@ WHERE DATE(created_at) = DATE '2025-02-05'
 */
 WHERE created_at >= TIMESTAMP '2025-02-05 00:00:00' AND created_at < TIMESTAMP '2025-02-06 00:00:00'
 
-create index idx_created at on table_name (created-at)
+create index idx_created at on table_name (created_at)
 
 
