@@ -6,7 +6,6 @@ order by created_at desc;
 
 select id, user_id, status, created_at, total
 from orders
--- Ревью · Блок 1, №4. После второго SELECT пропущена точка с запятой.
 where status = 'pending' and created_at < $1
 
 
