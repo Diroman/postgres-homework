@@ -1,6 +1,5 @@
 select id, user_id, status, created_at, total
 from orders
--- Ревью · Блок 1, №4. Параметр $1 не задан при самостоятельном запуске файла.
 where user_id = $1
 order by created_at desc;
 
